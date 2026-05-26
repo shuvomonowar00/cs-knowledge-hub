@@ -70,3 +70,60 @@ Use streaming responses for large data and file uploads for documents, images, a
 
 Create a file upload endpoint and a lifespan startup variable.
 
+## Deep Understanding Layer
+
+### Middleware
+
+**What It Is**
+
+Middleware is code that wraps every HTTP request.
+
+**Why It Is Needed**
+
+Some work applies to almost all requests: logging, CORS, request IDs, timing, and security headers.
+
+**Mental Model**
+
+Middleware is like a gate that every request passes through before and after the endpoint.
+
+**Syntax Breakdown**
+
+```python
+response = await call_next(request)
+```
+
+- `request`: the incoming HTTP request.
+- `call_next(request)`: passes control to the next middleware or endpoint.
+- `response`: the outgoing HTTP response you can inspect or modify.
+
+### Lifespan
+
+**What It Is**
+
+Lifespan handles startup and shutdown work for the app.
+
+**Why It Is Needed**
+
+Some resources should be created once, not on every request: ML models, connection pools, caches, and clients.
+
+**Practical Use Case**
+
+Load an ML model during startup and reuse it for every prediction request.
+
+### Background Task
+
+**What It Is**
+
+A background task runs after the response is sent.
+
+**Why It Is Needed**
+
+Some small work should not make the user wait, such as sending a simple email notification.
+
+**Common Confusion**
+
+Background tasks are not a full job queue. For retries, monitoring, long tasks, or distributed workers, use a queue system.
+
+**Mini Lab**
+
+Add middleware that logs method and path, a lifespan value called `app.state.started_at`, and a background task for a fake email.

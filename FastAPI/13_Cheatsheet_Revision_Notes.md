@@ -90,3 +90,20 @@ assert response.status_code == 200
 - Storing secrets in code.
 - Testing only happy paths.
 
+## How To Use This Cheatsheet
+
+This file is for quick recall, not deep learning. When a line here feels unclear, return to the full note for that concept.
+
+- For schema confusion, read `02_Schemas_Models_Validation.md`.
+- For `Depends`, read `04_Dependency_Injection.md`.
+- For router, service, repository, and ORM model separation, read `06_Project_Structure_Databases.md`.
+- For production settings and workers, read `10_Production_Deployment_Scaling.md`.
+- For ML serving, read `11_ML_Model_API_Development.md`.
+
+## Senior Revision Questions
+
+- Can you explain why request schema and response schema should often be different?
+- Can you explain what FastAPI does before your route function runs?
+- Can you explain why a dependency is better than copy-pasted auth logic?
+- Can you explain which code belongs in route, service, and repository layers?
+- Can you explain why async does not automatically speed up CPU-heavy ML inference?

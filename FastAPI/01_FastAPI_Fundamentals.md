@@ -120,3 +120,49 @@ FastAPI generates OpenAPI automatically.
 
 Senior note: clean request and response models produce clean API documentation.
 
+## Deep Understanding Layer
+
+### API
+
+**What It Is**
+
+An API is a contract between two pieces of software. One side asks for something, and the other side responds in a predictable format.
+
+**Why It Is Needed**
+
+Without an API contract, frontend apps, mobile apps, ML systems, and other services would not know how to talk to your backend safely.
+
+**Mental Model**
+
+Think of an API endpoint like a service counter. The client comes to a specific counter, asks for a specific service, gives required data, and receives a result.
+
+**Syntax Breakdown**
+
+```python
+@app.get("/health")
+def health_check():
+    return {"status": "ok"}
+```
+
+- `@app.get("/health")`: registers the GET endpoint.
+- `def health_check()`: the function that handles the request.
+- `return {"status": "ok"}`: FastAPI converts the dict to JSON.
+
+**Practical Use Case**
+
+Production systems use `/health` so load balancers and deployment platforms can check whether the service is alive.
+
+**Common Confusion**
+
+- FastAPI is the framework.
+- Uvicorn is the server that runs the app.
+- OpenAPI is the machine-readable API contract.
+- Swagger UI is the browser page that shows the contract.
+
+**Best Practice**
+
+Keep path operation functions thin. They should receive HTTP input, call application logic, and return a clean response.
+
+**Mini Lab**
+
+Create `GET /students`, `POST /students`, and `GET /students/{student_id}`. Write one sentence explaining the client request and server response for each endpoint.

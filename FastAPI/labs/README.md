@@ -68,3 +68,18 @@ Use these labs after reading the related module. Each lab is intentionally small
 - Add caching rules for product reads.
 - Move email sending to a queue design.
 
+## Lab Learning Method
+
+For every lab, write three short notes before coding:
+
+- **Concept**: what idea this lab is teaching.
+- **Reason**: why this idea is needed in real APIs.
+- **Expected Behavior**: what the API should do for success and failure.
+
+After coding, write three more notes:
+
+- **What FastAPI Did Automatically**: validation, docs, dependency resolution, serialization.
+- **What You Had To Design**: schemas, status codes, layers, errors, security rules.
+- **What Could Break In Production**: bad input, slow database, missing auth, duplicate requests, large files, model errors.
+
+This turns every lab from "I copied code" into "I understand the backend decision."

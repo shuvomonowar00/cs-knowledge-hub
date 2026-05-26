@@ -98,3 +98,69 @@ def read_items(pagination: Annotated[Pagination, Depends()]):
 
 Class dependencies are useful when grouped parameters belong together.
 
+## Deep Understanding Layer
+
+### Depends
+
+**What It Is**
+
+`Depends` tells FastAPI: "Before running this endpoint, run this other function and give me its result."
+
+**Why It Is Needed**
+
+Many endpoints need the same setup: current user, database session, settings, permissions, pagination, tenant, or API key. Without dependencies, you copy the same logic everywhere.
+
+**Mental Model**
+
+The endpoint is the main task. Dependencies are the required tools FastAPI prepares first.
+
+**Syntax Breakdown**
+
+```python
+def get_current_user(token: Annotated[str, Depends(oauth2_scheme)]):
+    return decode_and_load_user(token)
+
+@app.get("/me")
+def read_me(user: Annotated[User, Depends(get_current_user)]):
+    return user
+```
+
+- `oauth2_scheme` reads the bearer token.
+- `get_current_user` validates the token and returns a user.
+- `Depends(get_current_user)` injects that user into `read_me`.
+
+**Practical Use Case**
+
+Auth is the most common dependency use. Instead of writing token parsing in every route, you write it once and reuse it.
+
+**Common Confusion**
+
+Dependency Injection is not only for databases. It is for any reusable request-time logic.
+
+**Best Practice**
+
+Keep dependencies focused. A dependency should prepare or verify something; business decisions should usually live in services.
+
+### Dependency Graph
+
+**What It Is**
+
+A dependency graph means dependencies can depend on other dependencies.
+
+**Why It Is Needed**
+
+Real requests often need a chain: read token, load user, check role, create service.
+
+**Mental Model**
+
+FastAPI builds a small tree of things needed by the endpoint, runs them in order, and passes values forward.
+
+**Mistakes To Avoid**
+
+- Hiding too much business logic inside dependencies.
+- Opening resources without closing them.
+- Running slow external calls in dependencies for every request.
+
+**Mini Lab**
+
+Create `get_settings`, `get_db`, `get_current_user`, and `require_admin`. Use them in an admin-only endpoint and draw the dependency chain in comments.

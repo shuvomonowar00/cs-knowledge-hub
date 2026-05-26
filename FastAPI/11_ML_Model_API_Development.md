@@ -77,3 +77,68 @@ def predict_batch(data: BatchPredictionInput):
 
 Build `/predict`, `/predict-batch`, and `/predict-file` using a fake model loaded at startup.
 
+## Deep Understanding Layer
+
+### ML Inference API
+
+**What It Is**
+
+An ML inference API exposes a trained model through HTTP so other systems can request predictions.
+
+**Why It Is Needed**
+
+Most products do not call ML models directly from notebooks. They need stable APIs that validate input, run inference, and return predictable responses.
+
+**Mental Model**
+
+The API is the serving layer. The model is the brain. The schema is the contract that keeps inputs and outputs clean.
+
+### Model Loading
+
+**What It Is**
+
+Model loading means reading the trained model into memory.
+
+**Why It Is Needed**
+
+Loading a model can be slow. If you load it per request, the API becomes very slow and wastes memory.
+
+**Best Practice**
+
+Load the model during startup with lifespan, store it in `app.state`, and reuse it.
+
+### Prediction Schema
+
+**What It Is**
+
+Prediction schemas define what the model accepts and returns.
+
+**Why It Is Needed**
+
+Clients need stable input and output contracts. Your model code also needs clean validated data.
+
+**Syntax Breakdown**
+
+```python
+class PredictionOutput(BaseModel):
+    label: str
+    confidence: float
+```
+
+- `label`: predicted class or result.
+- `confidence`: model score.
+- This schema makes the response predictable.
+
+### Async And Heavy Work
+
+**Common Confusion**
+
+Async helps when waiting for I/O. It does not make CPU-heavy or GPU-heavy inference automatically faster.
+
+**Practical Use Case**
+
+For high traffic ML APIs, consider batching, queue workers, model servers, or separate inference services.
+
+**Mini Lab**
+
+Create a fake sentiment model with startup loading. Add single prediction, batch prediction, and a clear error response for empty text.

@@ -114,3 +114,74 @@ app/
 
 Refactor a one-file product API into routers, schemas, services, and repositories.
 
+## Deep Understanding Layer
+
+### Project Structure
+
+**What It Is**
+
+Project structure is how you organize files so the app stays understandable as it grows.
+
+**Why It Is Needed**
+
+A one-file API is easy at first but painful later. Real projects need clear places for HTTP routes, schemas, business logic, database access, and configuration.
+
+**Mental Model**
+
+Think of the app like a company. Routes talk to clients, services make decisions, repositories handle storage, and schemas define forms.
+
+### Router
+
+**Syntax Breakdown**
+
+```python
+router = APIRouter(prefix="/products", tags=["products"])
+```
+
+- `APIRouter`: creates a group of endpoints.
+- `prefix="/products"`: all endpoints in this router start with `/products`.
+- `tags=["products"]`: groups endpoints in Swagger UI.
+
+**Practical Use Case**
+
+Put product endpoints in `products.py`, user endpoints in `users.py`, and auth endpoints in `auth.py`.
+
+### Service
+
+**What It Is**
+
+A service contains business rules.
+
+**Why It Is Needed**
+
+Business rules should not be trapped inside HTTP functions. You may need to reuse them from a CLI job, queue worker, or another API route.
+
+**Practical Use Case**
+
+An order service can check stock, calculate totals, apply discounts, and call the repository to save the order.
+
+### Repository
+
+**What It Is**
+
+A repository contains database operations.
+
+**Why It Is Needed**
+
+Database queries become repeated and complex. A repository keeps that logic in one place.
+
+**Common Confusion**
+
+- Route: HTTP input and output.
+- Service: business decision.
+- Repository: database read/write.
+- Schema: API data shape.
+- ORM model: database table shape.
+
+**Best Practice**
+
+For small apps, routes plus schemas may be enough. Add service and repository layers when logic grows or repetition appears.
+
+**Mini Lab**
+
+Take a route that creates an order. Split it into route, schema, service, and repository responsibilities. Write one sentence for each responsibility.

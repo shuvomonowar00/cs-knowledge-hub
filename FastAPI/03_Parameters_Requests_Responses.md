@@ -101,3 +101,79 @@ def create_product():
 
 Build `POST /orders` returning `201`, and `DELETE /orders/{id}` returning `204`.
 
+## Deep Understanding Layer
+
+### Path Parameter
+
+**What It Is**
+
+A path parameter identifies a specific resource in the URL.
+
+**Why It Is Needed**
+
+APIs often need to work with one exact record: one user, one product, one order, or one prediction job.
+
+**Mental Model**
+
+`/users/10` means "go to the users collection and pick user 10."
+
+**Syntax Breakdown**
+
+```python
+@app.get("/users/{user_id}")
+def get_user(user_id: int):
+    return {"user_id": user_id}
+```
+
+- `{user_id}` declares a variable part of the path.
+- `user_id: int` tells FastAPI to convert and validate it.
+- If the client sends `/users/abc`, validation fails before your function runs.
+
+### Query Parameter
+
+**What It Is**
+
+A query parameter is optional or filtering information after `?`.
+
+**Why It Is Needed**
+
+It lets clients control listing behavior without creating many different routes.
+
+**Mental Model**
+
+The path chooses the resource. The query parameters tune the result.
+
+**Practical Use Case**
+
+Use query parameters for search, filters, sort, pagination, and optional flags.
+
+### Request And Response
+
+**What It Is**
+
+The request is what the client sends. The response is what your API sends back.
+
+**Why It Is Needed**
+
+Every API interaction is a request-response conversation. Senior backend work means controlling that conversation clearly.
+
+**Syntax Breakdown**
+
+```python
+@app.post("/orders", status_code=status.HTTP_201_CREATED)
+def create_order(order: OrderCreate):
+    return {"id": 1, "total": order.total}
+```
+
+- `POST`: client wants to create something.
+- `status_code=201`: API tells the client creation succeeded.
+- `OrderCreate`: request body schema.
+- returned dict: response body.
+
+**Best Practice**
+
+Use path parameters for identity, query parameters for options, body for complex data, headers for metadata, and cookies mainly for browser sessions.
+
+**Mini Lab**
+
+Create a product listing endpoint with `category`, `min_price`, `max_price`, `skip`, and `limit` query parameters. Explain why these are query parameters, not path parameters.

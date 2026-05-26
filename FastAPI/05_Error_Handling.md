@@ -85,3 +85,47 @@ For larger systems, use a consistent shape:
 }
 ```
 
+## Deep Understanding Layer
+
+### API Error
+
+**What It Is**
+
+An API error is a controlled response that tells the client something went wrong.
+
+**Why It Is Needed**
+
+Clients need to know whether to retry, fix input, login again, show a message, or contact support.
+
+**Mental Model**
+
+An error response is still part of your API contract. It should be designed, not accidental.
+
+**Syntax Breakdown**
+
+```python
+raise HTTPException(status_code=404, detail="Product not found")
+```
+
+- `raise`: stops normal execution.
+- `HTTPException`: tells FastAPI to return an HTTP error response.
+- `status_code=404`: tells the client the resource does not exist.
+- `detail`: human-readable explanation.
+
+**Practical Use Case**
+
+Use `404` when a record does not exist, `403` when a user is authenticated but not allowed, and `409` when the request conflicts with current state.
+
+**Common Confusion**
+
+- Validation errors are usually client input problems and FastAPI returns `422`.
+- Server errors are unexpected problems and usually return `500`.
+- Business errors are expected domain failures and should use clear status codes.
+
+**Best Practice**
+
+Make errors predictable. Frontend and mobile developers should be able to build UI behavior from your error contract.
+
+**Mini Lab**
+
+Design error responses for duplicate email, missing product, forbidden order access, and invalid file type.

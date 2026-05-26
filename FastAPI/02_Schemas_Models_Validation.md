@@ -140,3 +140,96 @@ class UserRead(BaseModel):
 
 Use nested models when the JSON naturally contains nested objects.
 
+## Deep Understanding Layer
+
+### Schema
+
+**What It Is**
+
+A schema is the rulebook for data shape. It says which fields exist, what type each field must be, and which fields are required.
+
+**Why It Is Needed**
+
+APIs receive data from outside your system. Outside data cannot be trusted. A schema protects your code by checking the data before business logic uses it.
+
+**Mental Model**
+
+Think of a schema like a form. If the form asks for name and price, the client must fill those fields in the expected format.
+
+**Syntax Breakdown**
+
+```python
+class ProductCreate(BaseModel):
+    name: str
+    price: float
+```
+
+- `class ProductCreate`: creates a named schema.
+- `BaseModel`: gives validation power from Pydantic.
+- `name: str`: required string field.
+- `price: float`: required number field.
+
+**Practical Use Case**
+
+Use `ProductCreate` for incoming create data. Use `ProductRead` for outgoing data. This prevents clients from sending or receiving fields they should not control.
+
+### Pydantic Model vs ORM Model
+
+**What It Is**
+
+A Pydantic model describes API data. An ORM model describes database data.
+
+**Why It Is Needed**
+
+API data and database data often differ. For example, the API receives a plain password, but the database stores a password hash.
+
+**Mental Model**
+
+The Pydantic model is the front-door form. The ORM model is the storage shelf inside the system.
+
+**Common Confusion**
+
+- `UserCreate`: request schema for registration.
+- `UserRead`: response schema returned to the client.
+- `UserTable` or `User`: database table mapping.
+- Domain model: business meaning inside the app.
+
+**Best Practice**
+
+Separate request schemas, response schemas, and database models. This gives you control over validation, privacy, and database design.
+
+**Mistakes To Avoid**
+
+- Returning ORM objects directly without a response model.
+- Putting database-only fields in public API schemas.
+- Using the same model for create, update, and read.
+
+### Validation
+
+**What It Is**
+
+Validation checks whether data follows your rules.
+
+**Why It Is Needed**
+
+Validation catches bad input early, before it reaches database code, payment code, ML models, or business logic.
+
+**Syntax Breakdown**
+
+```python
+class ProductCreate(BaseModel):
+    name: Annotated[str, Field(min_length=2, max_length=80)]
+    price: Annotated[float, Field(gt=0)]
+```
+
+- `Annotated[...]`: keeps the Python type and adds metadata.
+- `Field(min_length=2)`: name must not be too short.
+- `Field(gt=0)`: price must be greater than zero.
+
+**Practical Use Case**
+
+For an ecommerce API, validation prevents products with empty names or negative prices.
+
+**Mini Lab**
+
+Design schemas for a blog API: `PostCreate`, `PostUpdate`, and `PostRead`. Explain why each schema has different fields.

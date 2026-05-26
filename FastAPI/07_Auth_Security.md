@@ -73,3 +73,64 @@ Use roles for people-friendly access control and scopes for API-level permission
 
 Create three endpoints: public, logged-in only, and admin only.
 
+## Deep Understanding Layer
+
+### Authentication
+
+**What It Is**
+
+Authentication proves the identity of the caller.
+
+**Why It Is Needed**
+
+Private APIs must know who is making the request before returning personal data or allowing changes.
+
+**Mental Model**
+
+Authentication is showing your ID card at the entrance.
+
+**Syntax Breakdown**
+
+```python
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
+```
+
+- `OAuth2PasswordBearer`: FastAPI helper for bearer-token auth.
+- `tokenUrl="token"`: tells docs where clients can request a token.
+- The dependency reads `Authorization: Bearer <token>`.
+
+### Authorization
+
+**What It Is**
+
+Authorization decides what an authenticated user can do.
+
+**Why It Is Needed**
+
+Not every logged-in user should have the same permissions.
+
+**Mental Model**
+
+Authentication gets you into the building. Authorization decides which rooms you can enter.
+
+**Practical Use Case**
+
+Normal users can read their own notes. Admins can view system-level reports.
+
+### Passwords And Tokens
+
+**What It Is**
+
+A password verifies login. A token proves future requests without sending the password again.
+
+**Why It Is Needed**
+
+Sending passwords on every request is unsafe. Tokens are temporary and can expire.
+
+**Best Practice**
+
+Hash passwords, sign tokens, set expiration, store secrets outside code, and never expose sensitive fields in response models.
+
+**Mini Lab**
+
+Write the request and response schemas for login. Explain why the login response returns a token, not the password or password hash.
