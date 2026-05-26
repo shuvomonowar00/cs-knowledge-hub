@@ -1,0 +1,101 @@
+services:
+  proxy:
+    image: nginx:${NGINX_VERSION}
+    ports:
+      - "${WEB_PORT}:80"
+    configs:
+      - source: nginx_default_conf
+        target: /etc/nginx/conf.d/default.conf
+    networks:
+      - public
+      - private
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    restart: unless-stopped
+
+  db:
+    image: postgres:${POSTGRES_VERSION}
+    environment:
+      POSTGRES_DB: app
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    networks:
+      - private
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  redis:
+    image: redis:${REDIS_VERSION}
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    networks:
+      - private
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  adminer:
+    image: adminer:${ADMINER_VERSION}
+    ports:
+      - "${ADMINER_PORT}:8080"
+    networks:
+      - private
+      - public
+    depends_on:
+      db:
+        condition: service_healthy
+    profiles:
+      - tools
+    restart: unless-stopped
+
+  db_backup:
+    image: postgres:${POSTGRES_VERSION}
+    command:
+      - sh
+      - -c
+      - export PGPASSWORD="$$(cat /run/secrets/db_password)" && pg_dump -h db -U app app > /backups/app-$$(date +%Y%m%d-%H%M%S).sql
+    secrets:
+      - db_password
+    volumes:
+      - db_backups:/backups
+    networks:
+      - private
+    depends_on:
+      db:
+        condition: service_healthy
+    profiles:
+      - backup
+    restart: "no"
+
+networks:
+  public:
+  private:
+    internal: true
+
+volumes:
+  db_data:
+  redis_data:
+  db_backups:
+
+configs:
+  nginx_default_conf:
+    file: ./nginx/default.conf
+
+secrets:
+  db_password:
+    file: ./secrets/db_password.txt

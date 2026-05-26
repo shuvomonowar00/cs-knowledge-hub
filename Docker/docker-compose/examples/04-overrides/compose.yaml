@@ -1,0 +1,6 @@
+services:
+  web:
+    image: nginx:${NGINX_VERSION}
+    ports:
+      - "${WEB_PORT}:80"
+
