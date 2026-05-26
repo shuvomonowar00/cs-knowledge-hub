@@ -38,6 +38,7 @@ Official references:
 - [18 Command Cheatsheet](18_command_cheatsheet.md)
 - [19 GitHub Cheatsheet](19_github_cheatsheet.md)
 - [20 Practical Labs](20_labs.md)
+- [21 Commit Message Guide](21_commit_message_guide.md)
 - [Glossary](glossary.md)
 
 ## Big Picture
@@ -53,4 +54,3 @@ Senior-level Git skill means:
 - You use branches and pull requests intentionally.
 - You know how to recover safely when something goes wrong.
 - You protect shared history and communicate clearly with teammates.
-
